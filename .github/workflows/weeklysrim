@@ -1,0 +1,28 @@
+name: Weekly S-RIM Pipeline
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # 매주 월요일 03:00 UTC 실행
+  workflow_dispatch:       # 수동 실행도 가능
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pipeline
+        run: |
+          python src/downloader.py
+          python src/parser.py
+          python src/srim_calc.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: srim-results
+          path: outputs/
